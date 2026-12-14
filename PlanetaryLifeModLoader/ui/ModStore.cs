@@ -15,6 +15,8 @@ namespace PlanetaryLife.Modding.Ui;
 /// </summary>
 public partial class ModStore : Control
 {
+	private const string DefaultRepo = "Dimon3000-y/planetary-life-mods";
+
 	private enum Mode
 	{
 		None,
@@ -77,7 +79,7 @@ public partial class ModStore : Control
 		hint.AddThemeFontSizeOverride("font_size", 14);
 		hint.AddThemeColorOverride("font_color", Mint);
 		row.AddChild(hint);
-		_repoEdit = new LineEdit { PlaceholderText = "owner/repository", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		_repoEdit = new LineEdit { PlaceholderText = DefaultRepo, SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		_repoEdit.TextSubmitted += _ => OnSaveRepo();
 		row.AddChild(_repoEdit);
 		Button save = new Button { Text = "MODS_STORE_SAVE", CustomMinimumSize = new Vector2(90, 0) };
@@ -148,9 +150,13 @@ public partial class ModStore : Control
 			ConfigFile config = new ConfigFile();
 			if (config.Load("user://mods/modloader.cfg") == Error.Ok)
 			{
-				return (string)config.GetValue("store", "repo", "");
+				string repo = (string)config.GetValue("store", "repo", "");
+				if (!string.IsNullOrWhiteSpace(repo))
+				{
+					return repo;
+				}
 			}
-			return "";
+			return DefaultRepo;
 		}
 	}
 
