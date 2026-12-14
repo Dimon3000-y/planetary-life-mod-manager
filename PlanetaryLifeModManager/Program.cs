@@ -10,7 +10,7 @@ namespace PlanetaryLifeModManager;
 internal static class Program
 {
 	private const string DefaultGameDir = @"C:\Program Files (x86)\Steam\steamapps\common\Planetary Life";
-	private const string DefaultStoreRepo = "Dimon3000-y/planetary-life-mods";
+	private const string StoreRepo = "Dimon3000-y/planetary-life-mods";
 
 	private static int Main(string[] args)
 	{
@@ -99,8 +99,8 @@ internal static class Program
 		Console.WriteLine("  launch                          patch (once) and start the game");
 		Console.WriteLine("  mods                            list installed mods");
 		Console.WriteLine("  mods enable|disable <id>        toggle a mod in modloader.cfg");
-		Console.WriteLine("  store list [owner/repo]         list GitHub releases with a .zip (default repo if omitted)");
-		Console.WriteLine("  store install [owner/repo] <tag>  download and install a release");
+		Console.WriteLine("  store list                      list GitHub releases of the fixed mod shop");
+		Console.WriteLine("  store install <tag>             download and install a release");
 		Console.WriteLine("  --game-dir PATH                 game folder (default: Steam path)");
 	}
 
@@ -229,16 +229,15 @@ internal static class Program
 	{
 		if (args.Length < 1)
 		{
-			Console.WriteLine("usage: store list [owner/repo] | store install [owner/repo] <tag>");
+			Console.WriteLine("usage: store list | store install <tag>");
 			return 1;
 		}
 		string sub = args[0];
 		var client = new StoreClient();
 		if (sub == "list")
 		{
-			string repo = NormalizeRepo(args.Length >= 2 ? args[1] : DefaultStoreRepo);
-			List<ReleaseInfo> releases = client.ListReleases(repo);
-			Console.WriteLine("Releases for " + repo + ":");
+			List<ReleaseInfo> releases = client.ListReleases(StoreRepo);
+			Console.WriteLine("Releases for " + StoreRepo + ":");
 			if (releases.Count == 0)
 			{
 				Console.WriteLine("  (no releases with a .zip asset)");
@@ -251,24 +250,13 @@ internal static class Program
 		}
 		if (sub == "install")
 		{
-			string repo;
-			string tag;
-			if (args.Length == 2)
+			if (args.Length < 2)
 			{
-				repo = DefaultStoreRepo;
-				tag = args[1];
-			}
-			else if (args.Length >= 3)
-			{
-				repo = NormalizeRepo(args[1]);
-				tag = args[2];
-			}
-			else
-			{
-				Console.WriteLine("usage: store install [owner/repo] <tag>");
+				Console.WriteLine("usage: store install <tag>");
 				return 1;
 			}
-			List<ReleaseInfo> releases = client.ListReleases(repo);
+			string tag = args[1];
+			List<ReleaseInfo> releases = client.ListReleases(StoreRepo);
 			ReleaseInfo? release = client.FindRelease(releases, tag);
 			if (release == null)
 			{
