@@ -56,9 +56,9 @@ The **Mods** button in the main menu, hot reload (drop a folder and it is picked
 and the **Mod shop** tab for GitHub releases all live in `PlanetaryLifeModLoader.dll` and work as before.
 Disabling an already loaded DLL mod still requires a restart (its assembly cannot be unloaded).
 
-The mod shop comes preconfigured with the repository `Dimon3000-y/planetary-life-mods`: open **Mods → Mod shop**
-and press **Install** on a mod — it is downloaded and hot-loaded immediately. The repository field can still be
-changed if you want another shop.
+The mod shop is bound to the repository `Dimon3000-y/planetary-life-mods`, fixed in the loader source: open
+**Mods → Mod shop** and press **Install** on a mod — it is downloaded and hot-loaded immediately. It cannot be
+changed from the game or the config.
 
 ## For mod authors
 
