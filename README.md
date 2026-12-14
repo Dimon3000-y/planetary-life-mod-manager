@@ -1,2 +1,97 @@
-# planetary-life-mod-manager
-Standalone mod loader for Planetary Life: reversible IL patch, hot reload, in-game mod shop.
+# Planetary Life Mod Manager
+
+Standalone mod loader for **Planetary Life** — no longer baked into the game, and **it does not ship any game code**.
+Everything works through two files:
+
+- `PlanetaryLifeModManager.exe` — the manager (patching, launching, mod shop, mod list).
+- `PlanetaryLifeModLoader.dll` — the loader itself and the mod API (`PlanetaryLife.Modding.Mod`).
+
+## How it works
+
+`patch` does three things, all reversible with `unpatch`:
+
+1. Copies your `PlanetaryLife.dll` to `PlanetaryLife.dll.orig` (backup, done once).
+2. Adds exactly four `call` instructions to it, pointing at `PlanetaryLifeModLoader.dll` (via Mono.Cecil),
+   at the entry points: `Universe._Ready`, `MainMenu._Ready`, `MainMenu.StartMenu`, `MainGame.StartGame`.
+3. Places `PlanetaryLifeModLoader.dll` next to the game and appends one entry to `PlanetaryLife.deps.json`,
+   so the game resolves the loader in its own `AssemblyLoadContext`.
+
+The game is not rebuilt and no game code is shipped — just four call instructions on top of your own DLL.
+
+## Install (once)
+
+> If the old loader was installed before (the one that replaced `PlanetaryLife.dll` entirely), first
+> restore the original game files: Steam → right-click **Planetary Life** → **Properties** →
+> **Installed Files** → **Verify integrity of game files**. Then delete `PlanetaryLife.dll.orig`,
+> `PlanetaryLife.deps.json.orig` and `PlanetaryLifeModLoader.dll` from
+> `...\Planetary Life\data_PlanetaryLife_windows_x86_64\` if they are still there.
+
+1. Put the `dist\` folder anywhere you like (it contains `PlanetaryLifeModManager.exe`, `PlanetaryLifeModLoader.dll`, `Mono.Cecil.dll`, etc.).
+2. In a console:
+   ```
+   PlanetaryLifeModManager.exe patch
+   PlanetaryLifeModManager.exe launch
+   ```
+3. The game starts with mods. Put mods into `%APPDATA%\Godot\app_userdata\Planetary Life\mods\`
+   (or into the `mods` folder next to `PlanetaryLife.exe`).
+
+## Commands
+
+```
+PlanetaryLifeModManager.exe status                     — game and patch status
+PlanetaryLifeModManager.exe patch                      — apply the reversible patch
+PlanetaryLifeModManager.exe unpatch                    — restore the original DLL
+PlanetaryLifeModManager.exe launch                     — patch if needed and start the game
+PlanetaryLifeModManager.exe mods                       — list installed mods
+PlanetaryLifeModManager.exe mods enable|disable <id>   — enable/disable a mod
+PlanetaryLifeModManager.exe store list <owner/repo>    — GitHub releases with a .zip asset
+PlanetaryLifeModManager.exe store install <owner/repo> <tag>
+```
+
+`--game-dir PATH` overrides the game folder (defaults to the Steam install path).
+
+## Mods in game
+
+The **Mods** button in the main menu, hot reload (drop a folder and it is picked up within a couple of seconds),
+and the **Mod shop** tab for GitHub releases all live in `PlanetaryLifeModLoader.dll` and work as before.
+Disabling an already loaded DLL mod still requires a restart (its assembly cannot be unloaded).
+
+## For mod authors
+
+A mod now references the **separate loader assembly**, not the game. The `Mod` base class lives in
+`PlanetaryLifeModLoader.dll`. If your project references both `PlanetaryLife.dll` and
+`PlanetaryLifeModLoader.dll`, give the loader an alias to avoid a name conflict on `PlanetaryLife.Modding`:
+
+```xml
+<Reference Include="PlanetaryLifeModLoader">
+  <HintPath>...\PlanetaryLifeModLoader.dll</HintPath>
+  <Aliases>loader</Aliases>
+  <Private>false</Private>
+</Reference>
+```
+
+```csharp
+extern alias loader;
+
+public class MyMod : loader::PlanetaryLife.Modding.Mod
+{
+    public override void OnLoad() { Context.LogInfo("hello"); }
+}
+```
+
+The rest of the API (`Context`, `ModLoader`, `OnResourcesLoaded`, JSON/`.tres` content, translations, packs)
+is unchanged.
+
+## Building from source
+
+Requires the .NET 10 SDK. From the project folder:
+
+```
+build.cmd
+```
+
+It builds `PlanetaryLifeModLoader` and `PlanetaryLifeModManager` and puts the ready-to-run folder in `dist\`.
+
+## Security
+
+Mods with a `.dll` run code with the game's permissions. Only install mods you trust.
