@@ -11,11 +11,11 @@ namespace PlanetaryLife.Modding.Ui;
 /// <summary>
 /// "Mod shop" screen: lists releases of a GitHub repository and installs a release's .zip asset
 /// into the mods folder, then hot-loads it through ModLoader.Rescan().
-/// The repository is configured by the user (owner/name) and stored in user://mods/modloader.cfg.
+/// The repository is fixed in the loader source and cannot be changed in game.
 /// </summary>
 public partial class ModStore : Control
 {
-	private const string DefaultRepo = "Dimon3000-y/planetary-life-mods";
+	private const string StoreRepo = "Dimon3000-y/planetary-life-mods";
 
 	private enum Mode
 	{
@@ -30,7 +30,7 @@ public partial class ModStore : Control
 	private static readonly Color Pending = new Color(1f, 0.8f, 0.35f);
 	private static readonly Color Good = new Color(0.65f, 0.99f, 0.86f);
 
-	private LineEdit _repoEdit = null!;
+	private Button _refreshButton = null!;
 	private Label _status = null!;
 	private VBoxContainer _list = null!;
 	private HttpRequest _http = null!;
@@ -79,15 +79,13 @@ public partial class ModStore : Control
 		hint.AddThemeFontSizeOverride("font_size", 14);
 		hint.AddThemeColorOverride("font_color", Mint);
 		row.AddChild(hint);
-		_repoEdit = new LineEdit { PlaceholderText = DefaultRepo, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		_repoEdit.TextSubmitted += _ => OnSaveRepo();
-		row.AddChild(_repoEdit);
-		Button save = new Button { Text = "MODS_STORE_SAVE", CustomMinimumSize = new Vector2(90, 0) };
-		save.Pressed += OnSaveRepo;
-		row.AddChild(save);
-		Button refresh = new Button { Text = "MODS_STORE_REFRESH", CustomMinimumSize = new Vector2(110, 0) };
-		refresh.Pressed += () => FetchList();
-		row.AddChild(refresh);
+		Label repoLabel = new Label { Text = StoreRepo, VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		repoLabel.AddThemeFontSizeOverride("font_size", 14);
+		repoLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.95f, 0.95f));
+		row.AddChild(repoLabel);
+		_refreshButton = new Button { Text = "MODS_STORE_REFRESH", CustomMinimumSize = new Vector2(110, 0) };
+		_refreshButton.Pressed += () => FetchList();
+		row.AddChild(_refreshButton);
 
 		_status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
 		_status.AddThemeFontSizeOverride("font_size", 13);
@@ -107,23 +105,13 @@ public partial class ModStore : Control
 		_http = new HttpRequest { Timeout = 20, MaxRedirects = 10 };
 		AddChild(_http);
 		_http.RequestCompleted += OnRequestCompleted;
-
-		_repoEdit.Text = StoreConfigRepo;
 	}
 
 	public void Open()
 	{
 		Visible = true;
-		_repoEdit.Text = StoreConfigRepo;
-		if (!string.IsNullOrWhiteSpace(StoreConfigRepo))
-		{
-			FetchList();
-		}
-		else
-		{
-			SetStatus("MODS_STORE_EMPTY", Grey);
-		}
-		_repoEdit.GrabFocus();
+		FetchList();
+		_refreshButton.GrabFocus();
 	}
 
 	public void Close()
@@ -141,61 +129,10 @@ public partial class ModStore : Control
 		}
 	}
 
-	// ------------------------------------------------------------------ settings
-
-	private static string StoreConfigRepo
-	{
-		get
-		{
-			ConfigFile config = new ConfigFile();
-			if (config.Load("user://mods/modloader.cfg") == Error.Ok)
-			{
-				string repo = (string)config.GetValue("store", "repo", "");
-				if (!string.IsNullOrWhiteSpace(repo))
-				{
-					return repo;
-				}
-			}
-			return DefaultRepo;
-		}
-	}
-
-	private void OnSaveRepo()
-	{
-		string repo = _repoEdit.Text.Trim();
-		if (repo.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
-		{
-			repo = repo.Substring("https://github.com/".Length).TrimEnd('/');
-		}
-		if (!IsValidRepo(repo))
-		{
-			SetStatus("MODS_STORE_BAD_REPO", Bad);
-			return;
-		}
-		ConfigFile config = new ConfigFile();
-		config.Load("user://mods/modloader.cfg");
-		config.SetValue("store", "repo", repo);
-		config.Save("user://mods/modloader.cfg");
-		_repoEdit.Text = repo;
-		FetchList();
-	}
-
-	private static bool IsValidRepo(string repo)
-	{
-		string[] parts = repo.Split('/');
-		return parts.Length == 2 && parts.All(p => p.Length > 0 && p.IndexOfAny(new[] { ' ', '\\', '?' }) < 0);
-	}
-
 	// ------------------------------------------------------------------ GitHub
 
 	private void FetchList()
 	{
-		string repo = _repoEdit.Text.Trim();
-		if (!IsValidRepo(repo))
-		{
-			SetStatus("MODS_STORE_BAD_REPO", Bad);
-			return;
-		}
 		if (_mode != Mode.None)
 		{
 			return;
@@ -204,7 +141,7 @@ public partial class ModStore : Control
 		_mode = Mode.FetchList;
 		ClearList();
 		SetStatus("MODS_STORE_LOADING", Pending);
-		string url = $"https://api.github.com/repos/{repo}/releases?per_page=30";
+		string url = $"https://api.github.com/repos/{StoreRepo}/releases?per_page=30";
 		Error error = _http.Request(url, new[]
 		{
 			"User-Agent: PlanetaryLife-ModStore",
