@@ -44,8 +44,8 @@ PlanetaryLifeModManager.exe unpatch                    — restore the original 
 PlanetaryLifeModManager.exe launch                     — patch if needed and start the game
 PlanetaryLifeModManager.exe mods                       — list installed mods
 PlanetaryLifeModManager.exe mods enable|disable <id>   — enable/disable a mod
-PlanetaryLifeModManager.exe store list <owner/repo>    — GitHub releases with a .zip asset
-PlanetaryLifeModManager.exe store install <owner/repo> <tag>
+PlanetaryLifeModManager.exe store list [owner/repo]    — GitHub releases with a .zip asset (default repo if omitted)
+PlanetaryLifeModManager.exe store install [owner/repo] <tag>
 ```
 
 `--game-dir PATH` overrides the game folder (defaults to the Steam install path).
@@ -55,6 +55,10 @@ PlanetaryLifeModManager.exe store install <owner/repo> <tag>
 The **Mods** button in the main menu, hot reload (drop a folder and it is picked up within a couple of seconds),
 and the **Mod shop** tab for GitHub releases all live in `PlanetaryLifeModLoader.dll` and work as before.
 Disabling an already loaded DLL mod still requires a restart (its assembly cannot be unloaded).
+
+The mod shop comes preconfigured with the repository `Dimon3000-y/planetary-life-mods`: open **Mods → Mod shop**
+and press **Install** on a mod — it is downloaded and hot-loaded immediately. The repository field can still be
+changed if you want another shop.
 
 ## For mod authors
 
