@@ -51,6 +51,8 @@ PlanetaryLifeModManager.exe launch
   (or into the `mods` folder next to `PlanetaryLife.exe`).
 - List installed mods: `PlanetaryLifeModManager.exe mods`.
 - The game's main menu has a **Mods** button.
+- The mod shop is preconfigured to `Dimon3000-y/planetary-life-mods`: open **Mods → Mod shop**, press
+  **Install** on a mod — it downloads and is hot-loaded immediately, no restart needed.
 - Hot reload: drop a mod folder while the game is running and it is picked up within a couple of seconds.
 
 ## Disable / roll back
