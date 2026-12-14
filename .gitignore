@@ -1,0 +1,6 @@
+bin/
+obj/
+.godot/
+dist/
+dist-selfcontained/
+*.user
