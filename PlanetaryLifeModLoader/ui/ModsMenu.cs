@@ -48,6 +48,7 @@ public partial class ModsMenu : Control
 	private bool _built;
 	private ModStore? _store;
 	private ModTutorials? _tutorials;
+	private ModStudio? _studio;
 
 	public void Setup(Control gameMain, Button openButton)
 	{
@@ -153,6 +154,9 @@ public partial class ModsMenu : Control
 		Button tutorialsButton = new Button { Text = "MODS_TUTORIALS", CustomMinimumSize = new Vector2(0, 40) };
 		tutorialsButton.Pressed += OpenTutorials;
 		footer.AddChild(tutorialsButton);
+		Button studioButton = new Button { Text = "MODS_STUDIO", CustomMinimumSize = new Vector2(0, 40) };
+		studioButton.Pressed += OpenStudio;
+		footer.AddChild(studioButton);
 		footer.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
 		_restartNotice = new Label { Text = "MODS_RESTART_NOTICE", VerticalAlignment = VerticalAlignment.Center, Visible = false };
 		FontSize(_restartNotice, 14);
@@ -443,6 +447,17 @@ public partial class ModsMenu : Control
 			AddChild(_tutorials);
 		}
 		_tutorials.Open();
+	}
+
+	private void OpenStudio()
+	{
+		if (_studio == null)
+		{
+			_studio = new ModStudio { Name = "ModStudio" };
+			_studio.Setup(Refresh);
+			AddChild(_studio);
+		}
+		_studio.Open();
 	}
 
 	private (string, Color) StatusOf(ModInfo mod)
