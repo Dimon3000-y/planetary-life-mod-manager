@@ -253,7 +253,7 @@ public partial class ModsMenu : Control
 		}
 		_rows.Clear();
 
-		List<ModInfo> mods = ModLoader.Mods.OrderBy(m => m.Manifest.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+		List<ModInfo> mods = ModLoader.Mods.OrderBy(m => m.Manifest.LocalizedName, StringComparer.CurrentCultureIgnoreCase).ToList();
 		if (mods.Count == 0 && ModLoader.Problems.Count == 0)
 		{
 			VBoxContainer empty = new VBoxContainer();
@@ -301,7 +301,7 @@ public partial class ModsMenu : Control
 		VBoxContainer texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
 		texts.AddThemeConstantOverride("separation", 2);
 		content.AddChild(texts);
-		Label name = new Label { Text = mod.Manifest.Name, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Ignore };
+		Label name = new Label { Text = mod.Manifest.LocalizedName, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Ignore };
 		FontSize(name, 14);
 		texts.AddChild(name);
 		refs.Sub = new Label { ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Ignore };
@@ -499,7 +499,7 @@ public partial class ModsMenu : Control
 		VBoxContainer titles = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
 		titles.AddThemeConstantOverride("separation", 4);
 		head.AddChild(titles);
-		Label name = new Label { Text = manifest.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+		Label name = new Label { Text = manifest.LocalizedName, AutowrapMode = TextServer.AutowrapMode.WordSmart };
 		FontSize(name, 24);
 		titles.AddChild(name);
 		string author = string.IsNullOrWhiteSpace(manifest.Author) ? "" : $"   {Tr("MODS_AUTHOR")}: {manifest.Author}";
@@ -531,7 +531,7 @@ public partial class ModsMenu : Control
 		{
 			_details.AddChild(ErrorBox(mod.Error));
 		}
-		List<string> dependents = ModLoader.GetDependents(mod.Id).Where(d => d.State == ModState.Loaded).Select(d => d.Manifest.Name).ToList();
+		List<string> dependents = ModLoader.GetDependents(mod.Id).Where(d => d.State == ModState.Loaded).Select(d => d.Manifest.LocalizedName).ToList();
 		if (dependents.Count > 0 && !ModLoader.IsEnabled(mod.Id))
 		{
 			Label warning = new Label { Text = string.Format(Tr("MODS_WARN_DEPENDENTS"), string.Join(", ", dependents)), AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -542,13 +542,14 @@ public partial class ModsMenu : Control
 
 		// Description
 		AddSection(Tr("MODS_DESCRIPTION"));
+		string descriptionText = manifest.LocalizedDescription;
 		Label description = new Label
 		{
-			Text = string.IsNullOrWhiteSpace(manifest.Description) ? Tr("MODS_NO_DESCRIPTION") : manifest.Description,
+			Text = string.IsNullOrWhiteSpace(descriptionText) ? Tr("MODS_NO_DESCRIPTION") : descriptionText,
 			AutowrapMode = TextServer.AutowrapMode.WordSmart
 		};
 		FontSize(description, 14);
-		description.AddThemeColorOverride("font_color", string.IsNullOrWhiteSpace(manifest.Description) ? Off : new Color(0.92f, 0.92f, 0.92f));
+		description.AddThemeColorOverride("font_color", string.IsNullOrWhiteSpace(descriptionText) ? Off : new Color(0.92f, 0.92f, 0.92f));
 		_details.AddChild(description);
 
 		// Contents
@@ -607,7 +608,7 @@ public partial class ModsMenu : Control
 				AddKeyValue(_details, dep.Id + version, state, stateColor);
 			}
 		}
-		List<string> requiredBy = ModLoader.GetDependents(mod.Id).Select(d => d.Manifest.Name).ToList();
+		List<string> requiredBy = ModLoader.GetDependents(mod.Id).Select(d => d.Manifest.LocalizedName).ToList();
 		if (requiredBy.Count > 0)
 		{
 			AddSection(Tr("MODS_REQUIRED_BY"));
@@ -694,7 +695,8 @@ public partial class ModsMenu : Control
 		}
 		PanelContainer panel = new PanelContainer { CustomMinimumSize = new Vector2(size, size), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
 		panel.AddThemeStyleboxOverride("panel", Flat(AvatarColors[hash % AvatarColors.Length], new Color(1, 1, 1, 0.18f), 2, 5));
-		string letter = string.IsNullOrWhiteSpace(mod.Manifest.Name) ? "?" : mod.Manifest.Name.Trim()[..1].ToUpperInvariant();
+		string localizedName = mod.Manifest.LocalizedName;
+		string letter = string.IsNullOrWhiteSpace(localizedName) ? "?" : localizedName.Trim()[..1].ToUpperInvariant();
 		Label label = new Label { Text = letter, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
 		FontSize(label, size >= 56 ? 30 : 18);
 		panel.AddChild(label);
