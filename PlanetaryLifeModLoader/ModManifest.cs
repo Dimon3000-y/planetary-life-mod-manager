@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Godot;
 
 namespace PlanetaryLife.Modding;
 
@@ -31,6 +32,15 @@ public sealed class ModManifest
 	public Version Version { get; private set; } = new Version(1, 0, 0);
 	public string Author { get; private set; } = "";
 	public string Description { get; private set; } = "";
+	private readonly Dictionary<string, string> _localizedNames = new Dictionary<string, string>();
+	private readonly Dictionary<string, string> _localizedDescriptions = new Dictionary<string, string>();
+
+	/// <summary>Name in the current game language, falling back to English and then the base name.</summary>
+	public string LocalizedName => GetLocalizedName(TranslationServer.GetLocale());
+	public string LocalizedDescription => GetLocalizedDescription(TranslationServer.GetLocale());
+
+	public string GetLocalizedName(string? locale) => ResolveLocalized(_localizedNames, Name, locale);
+	public string GetLocalizedDescription(string? locale) => ResolveLocalized(_localizedDescriptions, Description, locale);
 	public int ApiVersion { get; private set; } = 1;
 	public string? GameVersion { get; private set; }
 	public bool StrictGameVersion { get; private set; }
@@ -68,9 +78,11 @@ public sealed class ModManifest
 				error = "mod.json: the 'id' field is required and must match ^[a-z0-9][a-z0-9_.-]{1,47}$";
 				return false;
 			}
-			m.Name = GetString(root, "name") ?? m.Id;
+			m.Name = ReadLocalized(root, "name", m.Id, m._localizedNames);
 			m.Author = GetString(root, "author") ?? "";
-			m.Description = GetString(root, "description") ?? "";
+			m.Description = ReadLocalized(root, "description", "", m._localizedDescriptions);
+			ReadLocalizedAliases(root, new[] { "nameTranslations", "localizedNames", "names" }, m._localizedNames);
+			ReadLocalizedAliases(root, new[] { "descriptionTranslations", "localizedDescriptions", "descriptions" }, m._localizedDescriptions);
 			string? versionText = GetString(root, "version");
 			if (versionText != null)
 			{
@@ -162,6 +174,100 @@ public sealed class ModManifest
 			return value.GetString();
 		}
 		return null;
+	}
+
+	/// <summary>
+	/// Reads a string or a per-language object: { "en": "...", "ru": "..." }.
+	/// Returns the English/first value as the base/fallback and fills the localization map.
+	/// </summary>
+	private static string ReadLocalized(JsonElement root, string name, string fallback, Dictionary<string, string> target)
+	{
+		if (!root.TryGetProperty(name, out JsonElement value))
+		{
+			return fallback;
+		}
+		if (value.ValueKind == JsonValueKind.String)
+		{
+			return value.GetString() ?? fallback;
+		}
+		if (value.ValueKind == JsonValueKind.Object)
+		{
+			string? english = null;
+			string? first = null;
+			foreach (JsonProperty property in value.EnumerateObject())
+			{
+				if (property.Name.StartsWith("//") || property.Name.StartsWith("$") || property.Value.ValueKind != JsonValueKind.String)
+				{
+					continue;
+				}
+				string key = NormalizeLocale(property.Name);
+				string text = property.Value.GetString() ?? "";
+				target[key] = text;
+				first ??= text;
+				if (key == "en" || key == "default")
+				{
+					english = text;
+				}
+			}
+			return english ?? first ?? fallback;
+		}
+		return fallback;
+	}
+
+	/// <summary>Optional separate maps like "nameTranslations": { "ru": "..." }.</summary>
+	private static void ReadLocalizedAliases(JsonElement root, string[] names, Dictionary<string, string> target)
+	{
+		foreach (string name in names)
+		{
+			if (!root.TryGetProperty(name, out JsonElement value) || value.ValueKind != JsonValueKind.Object)
+			{
+				continue;
+			}
+			foreach (JsonProperty property in value.EnumerateObject())
+			{
+				if (property.Name.StartsWith("//") || property.Name.StartsWith("$") || property.Value.ValueKind != JsonValueKind.String)
+				{
+					continue;
+				}
+				target[NormalizeLocale(property.Name)] = property.Value.GetString() ?? "";
+			}
+			return;
+		}
+	}
+
+	private static string NormalizeLocale(string locale)
+	{
+		return locale.Trim().ToLowerInvariant().Replace('-', '_');
+	}
+
+	private static string ResolveLocalized(Dictionary<string, string> map, string fallback, string? locale)
+	{
+		string key = NormalizeLocale(locale ?? "");
+		if (map.TryGetValue(key, out string? exact) && !string.IsNullOrWhiteSpace(exact))
+		{
+			return exact;
+		}
+		int separator = key.IndexOf('_');
+		if (separator > 0)
+		{
+			key = key.Substring(0, separator);
+			if (map.TryGetValue(key, out string? language) && !string.IsNullOrWhiteSpace(language))
+			{
+				return language;
+			}
+		}
+		if (map.TryGetValue("en", out string? english) && !string.IsNullOrWhiteSpace(english))
+		{
+			return english;
+		}
+		foreach (string value in map.Values)
+		{
+			if (!string.IsNullOrWhiteSpace(value))
+			{
+				return value;
+			}
+		}
+		return fallback;
 	}
 
 	private static bool GetBool(JsonElement element, string name)
