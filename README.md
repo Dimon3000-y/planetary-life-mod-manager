@@ -60,6 +60,18 @@ The mod shop is bound to the repository `Dimon3000-y/planetary-life-mods`, fixed
 **Mods → Mod shop** and press **Install** on a mod — it is downloaded and hot-loaded immediately. It cannot be
 changed from the game or the config.
 
+## Built-in tutorials (Mods → Tutorials)
+
+The **Mods** menu has a **Tutorials** button with short, practical lessons for beginners. The focus is small
+mods, not remaking the whole game: a new body part, a new fruit/nut, a new cell organelle and a city rule are
+shown as JSON-only mods that need no compiler. A short C# lesson shows how to add code only when JSON is not
+enough, and a publishing lesson explains localization and GitHub releases.
+
+Each JSON lesson has a **Copy code** button and a **Create starter mod** button. The starter is written into
+`user://mods/tutorial_*` with `mod.json`, `content/...` and `translations/strings.json` already set up; edit
+the JSON and restart the game to see it. The lesson screen can also open the mods folder directly. This makes
+a first playable mod possible without setting up a C# project.
+
 ## For mod authors
 
 A mod now references the **separate loader assembly**, not the game. The `Mod` base class lives in
