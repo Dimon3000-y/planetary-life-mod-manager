@@ -72,6 +72,22 @@ Each JSON lesson has a **Copy code** button and a **Create starter mod** button.
 the JSON and restart the game to see it. The lesson screen can also open the mods folder directly. This makes
 a first playable mod possible without setting up a C# project.
 
+## In-game Modding studio (Моды → Мастерская модов)
+
+The workbench is an actual editor inside the game, not just documentation:
+
+- **Create a mod** — enter id, name and description, choose a type (new body part, fruit/nut, cell organelle
+  or city rule) and press **Create**. A ready JSON-only mod is written to `user://mods/<id>`.
+- **Edit files in-game** — pick any of your mods, choose a file (`mod.json`, `content/...`,
+  `translations/...`, README) and edit it in the built-in text editor. JSON is validated before saving.
+- **Apply changes** — the Save button writes the file and rescans mods; the built-in **Restart game** button
+  actually reloads the game with the edited content.
+- **Open the folder** — for models, textures, DLLs and C# projects that cannot be edited as plain text.
+
+The studio deliberately focuses on tiny mods: one component or one rule at a time, as described in the
+tutorials. C# mechanics still use a normal external .NET project (see the C# lesson); the studio can edit the
+resulting `.cs`/`.csproj` files too, but does not compile them.
+
 ## For mod authors
 
 A mod now references the **separate loader assembly**, not the game. The `Mod` base class lives in
