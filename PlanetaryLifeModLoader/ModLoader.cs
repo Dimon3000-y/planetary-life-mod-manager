@@ -24,7 +24,7 @@ public enum LoadPhase
 public static class ModLoader
 {
 	public const int ApiVersion = 1;
-	public const string LoaderVersion = "1.1.4";
+	public const string LoaderVersion = "1.1.5";
 
 	/// <summary>Identifies this assembly load in the log (debugging double-init).</summary>
 	public static readonly string InstanceId = Guid.NewGuid().ToString("N").Substring(0, 8);
