@@ -171,7 +171,7 @@ internal static class Program
 				list.Add(new ModEntry
 				{
 					Id = root.TryGetProperty("id", out JsonElement i) ? i.GetString() ?? "" : "",
-					Name = root.TryGetProperty("name", out JsonElement n) ? n.GetString() ?? "" : "",
+					Name = ReadModText(root, "name"),
 					Version = root.TryGetProperty("version", out JsonElement v) ? v.GetString() ?? "" : ""
 				});
 			}
@@ -181,6 +181,33 @@ internal static class Program
 			}
 		}
 		return list.OrderBy(m => m.Id, StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	private static string ReadModText(JsonElement root, string field)
+	{
+		if (!root.TryGetProperty(field, out JsonElement value))
+		{
+			return "";
+		}
+		if (value.ValueKind == JsonValueKind.String)
+		{
+			return value.GetString() ?? "";
+		}
+		if (value.ValueKind == JsonValueKind.Object)
+		{
+			if (value.TryGetProperty("en", out JsonElement english) && english.ValueKind == JsonValueKind.String)
+			{
+				return english.GetString() ?? "";
+			}
+			foreach (JsonProperty property in value.EnumerateObject())
+			{
+				if (property.Value.ValueKind == JsonValueKind.String)
+				{
+					return property.Value.GetString() ?? "";
+				}
+			}
+		}
+		return "";
 	}
 
 	private static HashSet<string> ReadDisabled(string userMods)
