@@ -4,7 +4,7 @@ The ready-to-upload archives are in the `Релизы\` folder:
 
 | File | Purpose | Recommended repository / tag |
 |---|---|---|
-| `PlanetaryLifeModManager-win-x64.zip` | the mod loader itself (self-contained, 36 MB) | loader repository, tag `v1.1.3` |
+| `PlanetaryLifeModManager-win-x64.zip` | the mod loader itself (self-contained, 36 MB) | loader repository, tag `v1.1.4` |
 | `PlanetaryLifeModManager-source.zip` | source code of the loader and manager | loader repository (source) |
 | `time_speed_x50_x100.zip` | "Time speed x50/x100" mod | mods repository, tag `time_speed_x50_x100-v1.0.0` |
 | `civilizations_unlocked.zip` | "Civilizations Unlocked" mod | mods repository, tag `civilizations_unlocked-v1.1.0` |
@@ -16,7 +16,7 @@ Every mod zip contains one mod folder with `mod.json` at its root — the format
 1. Sign up at github.com and confirm your email.
 2. Create a **public** repository for the loader, for example `planetary-life-mod-manager`.
    - Open the **Releases** tab → **Draft a new release**.
-    - Tag: `v1.1.3`, Title: `Planetary Life Mod Manager v1.1.3`.
+    - Tag: `v1.1.4`, Title: `Planetary Life Mod Manager v1.1.4`.
    - Paste the text of `GUIDE.md` (or short: unpack, run `Launch.bat`) into the description.
    - **Attach binaries**: drag in `PlanetaryLifeModManager-win-x64.zip`.
    - **Publish release**.
