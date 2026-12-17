@@ -86,6 +86,21 @@ public class MyMod : loader::PlanetaryLife.Modding.Mod
 The rest of the API (`Context`, `ModLoader`, `OnResourcesLoaded`, JSON/`.tres` content, translations, packs)
 is unchanged.
 
+### Localized mod names and descriptions
+
+In `mod.json`, `name` and `description` can be either a string or an object with language codes:
+
+```json
+{
+  "name": { "en": "Giant Worlds", "ru": "Гигантские миры" },
+  "description": { "en": "Adds planets...", "ru": "Добавляет планеты..." }
+}
+```
+
+The mod list and details panel pick the current game language, then fall back to `en`, then to the first available
+translation. The old string form keeps working. The language keys use the same two-letter codes as the game:
+`en`, `es`, `fr`, `de`, `it`, `zh`, `pt`, `ru`, `ja`.
+
 ## Building from source
 
 Requires the .NET 10 SDK. From the project folder:
