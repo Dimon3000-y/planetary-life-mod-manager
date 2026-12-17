@@ -47,6 +47,7 @@ public partial class ModsMenu : Control
 	private string? _selectedKey;
 	private bool _built;
 	private ModStore? _store;
+	private ModTutorials? _tutorials;
 
 	public void Setup(Control gameMain, Button openButton)
 	{
@@ -149,6 +150,9 @@ public partial class ModsMenu : Control
 		Button storeButton = new Button { Text = "MODS_STORE", CustomMinimumSize = new Vector2(0, 40) };
 		storeButton.Pressed += OpenStore;
 		footer.AddChild(storeButton);
+		Button tutorialsButton = new Button { Text = "MODS_TUTORIALS", CustomMinimumSize = new Vector2(0, 40) };
+		tutorialsButton.Pressed += OpenTutorials;
+		footer.AddChild(tutorialsButton);
 		footer.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
 		_restartNotice = new Label { Text = "MODS_RESTART_NOTICE", VerticalAlignment = VerticalAlignment.Center, Visible = false };
 		FontSize(_restartNotice, 14);
@@ -428,6 +432,17 @@ public partial class ModsMenu : Control
 			AddChild(_store);
 		}
 		_store.Open();
+	}
+
+	private void OpenTutorials()
+	{
+		if (_tutorials == null)
+		{
+			_tutorials = new ModTutorials { Name = "ModTutorials" };
+			_tutorials.Setup(Refresh);
+			AddChild(_tutorials);
+		}
+		_tutorials.Open();
 	}
 
 	private (string, Color) StatusOf(ModInfo mod)
